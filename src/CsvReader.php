@@ -150,6 +150,14 @@ class CsvReader extends AbstractCsv implements \Iterator, \Countable
         }
 
         if ($this->dialect->getFirstRowHeader() && !empty($this->headers) && !empty($row)) {
+            if (count($this->headers) !== count($row)) {
+                throw new \UnexpectedValueException(sprintf(
+                    'Field count for CSV record %d: got %d, expected %d.',
+                    $this->position + 2,
+                    count($row),
+                    count($this->headers)
+                ));
+            }
             $row = array_combine($this->headers, $row);
         }
         

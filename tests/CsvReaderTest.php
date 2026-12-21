@@ -866,4 +866,26 @@ CSV;
         $this->assertFalse($reader->isFileOpened());
         $this->assertInstanceOf('CSanquer\\ColibriCsv\\CsvReader', $reader->open($stream));
     }
+
+    public function testMismatchedHeaderWidth()
+    {
+        foreach (array('1', '1,2,3') as $row) {
+            $stream = fopen('php://memory', 'w+');
+            fwrite($stream, "a,b\n4,5\n".$row."\n");
+            rewind($stream);
+            $reader = new CsvReader(array('first_row_header' => true, 'delimiter' => ',', 'encoding' => 'UTF-8'));
+
+            try {
+                $reader->open($stream);
+                $reader->getRows();
+                $this->fail('Expected a mismatched record to be rejected.');
+            } catch (\UnexpectedValueException $e) {
+                $this->assertSame(
+                    sprintf('Field count for CSV record 3: got %d, expected 2.', count(explode(',', $row))),
+                    $e->getMessage()
+                );
+            }
+            $reader->close();
+        }
+    }
 }
